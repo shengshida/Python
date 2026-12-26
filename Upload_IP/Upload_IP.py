@@ -6,16 +6,24 @@ import json
 import subprocess
 import re
 
-IPv4_address = "None"
-IPv6_address = "None"
+IPv4_address = ""
+IPv6_address = ""
 result = subprocess.run(['cmd', '/c', 'netsh interface ipv4 show ipaddress interface="WLAN"'], capture_output=True, text=True, encoding='utf-8')
-Object_match = re.findall(r'\d+\.\d+\.\d+\.\d+',result.stdout,re.I)
+Object_match = re.findall(r'\d+\.\d+\.\d+\.\d+|DHCP',result.stdout,re.I)
 if len(Object_match) != 0:
-    IPv4_address = Object_match[0]
+    List_match = list(zip(Object_match[::2], Object_match[1::2]))
+    Iter_match = iter(List_match)
+    for i in Iter_match:
+        IPv4_address = IPv4_address + ':'.join(i) + '\n'
+
 result = subprocess.run(['cmd', '/c', 'netsh interface ipv6 show addresses interface="WLAN"'], capture_output=True, text=True, encoding='utf-8')
-Object_match= re.findall(r'\S+:\S+:\S+:\S+:\S+:\S+:\S+:\S+',result.stdout,re.I)
+Object_match= re.findall(r'\S+:\S+:\S+:\S+:\S+:\S+:\S+:\S+|临时|公用',result.stdout,re.I)
 if len(Object_match) != 0:
-    IPv6_address = '\n'.join(Object_match)
+    List_match = list(zip(Object_match[::2], Object_match[1::2]))
+    Iter_match = iter(List_match)
+    for i in Iter_match:
+        IPv6_address = IPv6_address + ':'.join(i) + '\n'
+
 
 WX_url = "XXXX"
 DD_url = "XXXX"
